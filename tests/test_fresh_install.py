@@ -19,11 +19,19 @@ class FreshInstallTests(unittest.TestCase):
  def test_release_tampering_rejected(self):
   import hashlib,json
   with tempfile.TemporaryDirectory() as d:
-   root=Path(d);(root/'payload.py').write_text('pass')
-   (root/'release-manifest.json').write_text(json.dumps({'payload.py':hashlib.sha256(b'pass').hexdigest()}))
+   root=Path(d);(root/'payload.py').write_text('pass\n',encoding='utf-8',newline='\n')
+   (root/'release-manifest.json').write_text(json.dumps({'payload.py':hashlib.sha256(b'pass\n').hexdigest()}),encoding='utf-8',newline='\n')
    with patch.object(m,'ROOT',root):
-    self.assertEqual(m.check_payload(),1);(root/'payload.py').write_text('changed')
+    self.assertEqual(m.check_payload(),1);(root/'payload.py').write_bytes(b'pass\r\n')
     with self.assertRaisesRegex(ValueError,'changed'):m.check_payload()
+    (root/'payload.py').write_bytes(b'changed\n')
+    with self.assertRaisesRegex(ValueError,'changed'):m.check_payload()
+ def test_repository_release_manifest_matches_payload(self):
+  import json
+  manifest=json.loads((ROOT/'release-manifest.json').read_text(encoding='utf-8'))
+  self.assertEqual(m.check_payload(),len(manifest))
+  for script in ('setup.sh','install.sh'):
+   self.assertNotIn(b'\r',(ROOT/script).read_bytes(),script)
  def test_failed_dependency_install_removes_new_venv_and_staging(self):
   with tempfile.TemporaryDirectory() as d:
    root=Path(d);source=root/'package/src/controller';source.mkdir(parents=True);(source/'server').mkdir();(source/'server/main.py').write_text('pass')

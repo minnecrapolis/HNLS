@@ -6,7 +6,7 @@ from bootstrap_release import render,command
 from validate import ROOT,validate
 
 def build(repository=None):
-    validate();version=(ROOT/'VERSION').read_text().strip();dist=ROOT/'dist';dist.mkdir(exist_ok=True)
+    validate();version=(ROOT/'VERSION').read_text(encoding='utf-8').strip();dist=ROOT/'dist';dist.mkdir(exist_ok=True)
     target=dist/('HNLS-'+version+'-source.zip')
     with zipfile.ZipFile(target,'w',compression=zipfile.ZIP_DEFLATED) as z:
         for p in sorted(ROOT.rglob('*')):
@@ -27,17 +27,17 @@ def build(repository=None):
         sums.append(hashlib.sha256(update.read_bytes()).hexdigest()+'  '+update.name)
     bootstrap=dist/'hnls-setup.sh'
     if repository:
-        bootstrap.write_text(render(ROOT,repository,version));bootstrap.chmod(0o755)
+        bootstrap.write_text(render(ROOT,repository,version),encoding='utf-8',newline='\n');bootstrap.chmod(0o755)
         print('Main Pi install:',command(repository,version))
     else:
-        bootstrap.write_text((ROOT/'setup.sh').read_text().replace("DEFAULT_VERSION=''","DEFAULT_VERSION='"+version+"'"));bootstrap.chmod(0o755)
+        bootstrap.write_text((ROOT/'setup.sh').read_text(encoding='utf-8').replace("DEFAULT_VERSION=''","DEFAULT_VERSION='"+version+"'"),encoding='utf-8',newline='\n');bootstrap.chmod(0o755)
         print('Installer repository not configured. Build with --repository OWNER/REPO before publishing.')
     sums.append(hashlib.sha256(bootstrap.read_bytes()).hexdigest()+'  '+bootstrap.name)
-    (dist/'SHA256SUMS.txt').write_text('\n'.join(sums)+'\n')
+    (dist/'SHA256SUMS.txt').write_text('\n'.join(sums)+'\n',encoding='utf-8',newline='\n')
     print(target)
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--repository',default=os.environ.get('GITHUB_REPOSITORY'));args=parser.parse_args()
     if args.repository:
         from bootstrap_release import validate as validate_distribution
-        validate_distribution(args.repository,(ROOT/'VERSION').read_text().strip())
+        validate_distribution(args.repository,(ROOT/'VERSION').read_text(encoding='utf-8').strip())
     build(args.repository)

@@ -33,7 +33,7 @@ WantedBy=multi-user.target
 '''
 
 def check_payload():
-    manifest=json.loads((ROOT/'release-manifest.json').read_text())
+    manifest=json.loads((ROOT/'release-manifest.json').read_text(encoding='utf-8'))
     for name,digest in manifest.items():
         p=Path(name)
         if p.is_absolute() or '..' in p.parts:raise ValueError('Unsafe manifest path')
