@@ -8,7 +8,7 @@ def main():
     root=Path(__file__).resolve().parents[1]
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repository',required=True,help='Your actual OWNER/REPOSITORY')
-    parser.add_argument('--version',default=(root/'VERSION').read_text().strip())
+    parser.add_argument('--version',default=(root/'VERSION').read_text(encoding='utf-8').strip())
     args=parser.parse_args()
     try:
         print('After publishing hnls-setup.sh, the source ZIP and SHA256SUMS.txt to this release:')

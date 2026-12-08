@@ -8,7 +8,7 @@ def validate(repository,version):
     if not VERSION.fullmatch(version):raise ValueError('Use an exact VERSION without a leading v.')
 def render(root,repository,version):
     validate(repository,version)
-    text=(root/'setup.sh').read_text()
+    text=(root/'setup.sh').read_text(encoding='utf-8')
     for marker,value in [("DEFAULT_REPOSITORY=''",repository),("DEFAULT_VERSION=''",version)]:
         if text.count(marker)!=1:raise ValueError('Unexpected setup.sh layout')
         text=text.replace(marker,marker[:-2]+shlex.quote(value),1)

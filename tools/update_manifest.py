@@ -8,5 +8,5 @@ def payload():
             for folder in ['src','requirements'] for p in sorted((ROOT/folder).rglob('*'))
             if p.is_file() and '__pycache__' not in p.parts and p.suffix!='.pyc'}
 if __name__=='__main__':
-    (ROOT/'release-manifest.json').write_text(json.dumps(payload(),indent=2)+'\n')
+    (ROOT/'release-manifest.json').write_text(json.dumps(payload(),indent=2)+'\n',encoding='utf-8',newline='\n')
     print('Manifest updated. Review and commit the source/hash diff together.')
